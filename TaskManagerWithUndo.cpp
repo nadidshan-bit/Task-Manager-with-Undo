@@ -42,8 +42,7 @@ public:
 
     int size() { return count; }
 
-    // Get node at position (1-indexed). O(n)
-    // Starts from the closer end (head or tail).
+
     Task* getNode(int pos) {
         if (pos < 1 || pos > count) return nullptr;
         Task* temp;
@@ -57,24 +56,23 @@ public:
         return temp;
     }
 
-    // Insert at position (1 .. count+1). Beginning/End: O(1), Middle: O(n)
-    bool insertAt(int pos, string title) {
+    
         if (pos < 1 || pos > count + 1) return false;
 
         Task* newNode = new Task(title);
 
-        if (count == 0) {                 // empty list
+        if (count == 0) {                
             head = tail = newNode;
-        } else if (pos == 1) {            // insert at beginning
+        } else if (pos == 1) {           
             newNode->next = head;
             head->prev = newNode;
             head = newNode;
-        } else if (pos == count + 1) {    // insert at end
+        } else if (pos == count + 1) {   
             tail->next = newNode;
             newNode->prev = tail;
             tail = newNode;
-        } else {                          // insert in middle
-            Task* cur = getNode(pos);     // node currently at pos
+        } else {                        
+            Task* cur = getNode(pos);    
             newNode->prev = cur->prev;
             newNode->next = cur;
             cur->prev->next = newNode;
@@ -92,10 +90,10 @@ public:
         removedTitle = cur->title;
 
         if (cur->prev != nullptr) cur->prev->next = cur->next;
-        else head = cur->next;            // removing head
+        else head = cur->next;            
 
         if (cur->next != nullptr) cur->next->prev = cur->prev;
-        else tail = cur->prev;            // removing tail
+        else tail = cur->prev;            
 
         delete cur;
         count--;
@@ -137,7 +135,7 @@ public:
 };
 
 // ============================= STACK ==============================
-// Action types stored for undo
+
 const int ADD = 1;
 const int REMOVE = 2;
 const int EDIT = 3;
@@ -157,7 +155,7 @@ struct StackNode {
 
 class UndoStack {
 private:
-    StackNode* top;   // linked-list based stack
+    StackNode* top;   
     int count;
 
 public:
@@ -177,7 +175,6 @@ public:
     bool isEmpty() { return top == nullptr; }
     int size() { return count; }
 
-    // O(1)
     void push(Action a) {
         StackNode* n = new StackNode;
         n->data = a;
@@ -186,9 +183,9 @@ public:
         count++;
     }
 
-    // O(1)
+    
     bool pop(Action& a) {
-        if (top == nullptr) return false;   // underflow check
+        if (top == nullptr) return false;   
         StackNode* temp = top;
         a = temp->data;
         top = top->next;
@@ -199,7 +196,7 @@ public:
 };
 
 // ========================= HELPER FUNCTIONS =======================
-// Reads an integer safely (handles invalid input like letters)
+
 int readInt(string message) {
     int x;
     cout << message;
@@ -208,7 +205,7 @@ int readInt(string message) {
         cin.ignore(1000, '\n');
         cout << "Invalid input! " << message;
     }
-    cin.ignore(1000, '\n');   // remove leftover newline
+    cin.ignore(1000, '\n');   
     return x;
 }
 
@@ -241,7 +238,7 @@ int main() {
         showMenu();
         choice = readInt("Enter choice: ");
 
-        if (choice == 1) {                         // ADD
+        if (choice == 1) {                         
             string title = readLine("Task title: ");
             if (title == "") {
                 cout << "Title cannot be empty!\n";
@@ -251,7 +248,7 @@ int main() {
                 cout << "Task added.\n";
             }
         }
-        else if (choice == 2) {                    // EDIT
+        else if (choice == 2) {                    
             if (list.size() == 0) { cout << "No tasks to edit!\n"; continue; }
             int pos = readInt("Task number to edit: ");
             string newTitle = readLine("New title: ");
@@ -265,7 +262,7 @@ int main() {
                 cout << "Invalid task number!\n";
             }
         }
-        else if (choice == 3) {                    // MOVE
+        else if (choice == 3) {                   
             if (list.size() < 2) { cout << "Need at least 2 tasks to reorder!\n"; continue; }
             int from = readInt("Move task number: ");
             int to = readInt("To position: ");
@@ -281,7 +278,7 @@ int main() {
                 cout << "Task moved.\n";
             }
         }
-        else if (choice == 4) {                    // REMOVE
+        else if (choice == 4) {                    
             if (list.size() == 0) { cout << "No tasks to remove!\n"; continue; }
             int pos = readInt("Task number to remove: ");
             string title;
@@ -292,26 +289,26 @@ int main() {
                 cout << "Invalid task number!\n";
             }
         }
-        else if (choice == 5) {                    // UNDO
+        else if (choice == 5) {                   
             Action a;
             if (!undo.pop(a)) {
                 cout << "Nothing to undo!\n";
             } else {
                 string temp;
                 if (a.type == ADD) {
-                    list.removeAt(a.pos1, temp);          // undo add = remove it
+                    list.removeAt(a.pos1, temp);          
                     cout << "Undo: removed added task \"" << temp << "\"\n";
                 }
                 else if (a.type == REMOVE) {
-                    list.insertAt(a.pos1, a.text);        // undo remove = put back
+                    list.insertAt(a.pos1, a.text);       
                     cout << "Undo: restored task \"" << a.text << "\"\n";
                 }
                 else if (a.type == EDIT) {
-                    list.editAt(a.pos1, a.text, temp);    // undo edit = old title
+                    list.editAt(a.pos1, a.text, temp);    
                     cout << "Undo: title restored to \"" << a.text << "\"\n";
                 }
                 else if (a.type == MOVE) {
-                    list.removeAt(a.pos2, temp);          // undo move = move back
+                    list.removeAt(a.pos2, temp);        
                     list.insertAt(a.pos1, temp);
                     cout << "Undo: task moved back to position " << a.pos1 << "\n";
                 }
